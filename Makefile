@@ -2,8 +2,6 @@
 MSPGCC_ROOT_DIR = D:/dev/tools/msp430-gcc
 MSPGCC_BIN_DIR = $(MSPGCC_ROOT_DIR)/bin
 MSPGCC_INCLUDE_DIR = $(MSPGCC_ROOT_DIR)/include
-INCLUDE_DIRS = $(MSPGCC_INCLUDE_DIR)
-LIB_DIRS = $(MSPGCC_INCLUDE_DIR)
 BUILD_DIR = build
 OBJ_DIR = $(BUILD_DIR)/obj
 BIN_DIR = $(BUILD_DIR)/bin
@@ -11,16 +9,35 @@ TI_CCS_DIR = D:/dev/tools/ccs2041/ccs
 DEBUG_BIN_DIR = $(TI_CCS_DIR)/ccs_base/DebugServer/bin
 CCXML = MSP430G2553.ccxml
 
+LIB_DIRS = $(MSPGCC_INCLUDE_DIR)
+INCLUDE_DIRS = $(MSPGCC_INCLUDE_DIR) \
+			   ./src \
+			   ./external/ \
+			   ./external/printf
+
 # Toolchain
 CC = $(MSPGCC_BIN_DIR)/msp430-elf-gcc
 RM = rm
 DEBUG = $(DEBUG_BIN_DIR)/DSLite
 
 # Files
-TARGET = $(BIN_DIR)/blink
+TARGET = $(BIN_DIR)/sumo
 
-SOURCES = main.c \
-	      led.c
+DRIVERS_SRC = $(addprefix src/drivers/,\
+				uart.c \
+				i2c.c \
+				)
+APP_SRC = $(addprefix src/app/,\
+			drive.c \
+	  	  	enemy.c \
+			)
+TEST_SRC = $(addprefix src/test/,\
+		     test.c \
+			 )
+SOURCES = src/main.c \
+		  $(DRIVERS_SRC) \
+		  $(APP_SRC) \
+		  $(TEST_SRC)
 
 OBJECT_NAMES = $(SOURCES:.c=.o)
 OBJECTS = $(patsubst %,$(OBJ_DIR)/%,$(OBJECT_NAMES))
