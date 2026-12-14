@@ -7,5 +7,7 @@ jobs:
     steps:
       - name: Checkout the repository
         uses: actions/checkout@v5
-      - run: TOOLS_PATH=/home/ubuntu/dev/tools make
+      - run: make format && git diff --quiet
       - run: make cppcheck
+      - run: TOOLS_PATH=/home/ubuntu/dev/tools make
+      
