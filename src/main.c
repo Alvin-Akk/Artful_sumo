@@ -59,7 +59,7 @@ static void test_launchpad_io_pins_output(void)
  * Note, the pins are configured with internal pull-up resistors (instead of pull-down) because
  * some pins on the LAUNCHPAD are already pulled up by external circuitry */
 // TODO: Move to test file
-/*
+#if 0
 static void test_launchpad_io_pins_input(void)
 {
     test_setup();
@@ -107,7 +107,8 @@ static void test_launchpad_io_pins_input(void)
         io_set_out(io_led, IO_OUT_LOW);
         __delay_cycles(2000000); // 2000 ms
     }
-}*/
+}
+#endif
 
 int main(void)
 {
