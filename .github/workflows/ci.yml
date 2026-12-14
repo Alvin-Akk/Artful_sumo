@@ -9,5 +9,4 @@ jobs:
         uses: actions/checkout@v5
       - run: make format && git diff --quiet
       - run: make cppcheck
-      - run: TOOLS_PATH=/home/ubuntu/dev/tools make
-      
+      - run: TOOLS_PATH=/home/ubuntu/dev/tools make HW=LAUNCHPAD
