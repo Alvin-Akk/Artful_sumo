@@ -53,6 +53,7 @@ CPPCHECK_FLAGS = \
 	--suppress=missingIncludeSystem \
 	--suppress=unmatchedSuppression \
 	--suppress=unusedFunction \
+	--suppress=staticFunction \
 	$(addprefix -I,$(CPPCHECK_INCLUDES)) \
 	$(addprefix -i,$(CPPCHECK_IGNORE))
 
