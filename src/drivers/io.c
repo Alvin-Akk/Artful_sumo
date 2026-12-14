@@ -1,5 +1,6 @@
 #include "drivers/io.h"
 #include "common/defines.h"
+#include "common/assert_handler.h"
 
 #include <msp430.h>
 #include <stdint.h>
@@ -115,10 +116,7 @@ static hw_type_e io_detect_hw_type(void)
 void io_init(void)
 {
 #if defined(LAUNCHPAD)
-    // TODO: Assert
-    if (io_detect_hw_type() != HW_TYPE_LAUNCHPAD) {
-        while (1) { }
-    }
+    ASSERT(io_detect_hw_type() == HW_TYPE_LAUNCHPAD);
 #else
     // TODO: Assert
     while (1) { }
