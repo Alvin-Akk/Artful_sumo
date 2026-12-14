@@ -18,7 +18,7 @@ MSPGCC_BIN_DIR = $(MSPGCC_ROOT_DIR)/bin
 MSPGCC_INCLUDE_DIR = $(MSPGCC_ROOT_DIR)/include
 BUILD_DIR = build/$(TARGET_NAME)
 OBJ_DIR = $(BUILD_DIR)/obj
-TI_CCS_DIR = $(TOOLS_DIR)/ccs1120/ccs
+TI_CCS_DIR = $(TOOLS_DIR)/ccs2041/ccs
 DEBUG_BIN_DIR = $(TI_CCS_DIR)/ccs_base/DebugServer/bin
 DEBUG_DRIVERS_DIR = $(TI_CCS_DIR)/ccs_base/DebugServer/drivers
 CCXML = MSP430G2553.ccxml
@@ -39,24 +39,13 @@ FORMAT   ?= clang-format
 # Files
 TARGET = $(BUILD_DIR)/$(TARGET_NAME)
 
-DRIVER_SOURCES_WITH_HEADERS = \
-        src/drivers/mcu_init.c \
-		src/drivers/io.c
-
-# Sumo robot application logic -- not built for the LAUNCHPAD target
-SUMO_SOURCES_WITH_HEADERS = \
+SOURCES_WITH_HEADERS = \
+		src/common/assert_handler.c \
+		src/drivers/mcu_init.c \
+		src/drivers/io.c \
+		src/drivers/led.c \
 		src/app/drive.c \
-		src/app/enemy.c
-
-ALL_SOURCES_WITH_HEADERS = \
-		$(DRIVER_SOURCES_WITH_HEADERS) \
-		$(SUMO_SOURCES_WITH_HEADERS)
-
-ifeq ($(HW),NSUMO)
-SOURCES_WITH_HEADERS = $(ALL_SOURCES_WITH_HEADERS)
-else
-SOURCES_WITH_HEADERS = $(DRIVER_SOURCES_WITH_HEADERS)
-endif
+		src/app/enemy.c \
 
 SOURCES = \
 		src/main.c \
@@ -64,19 +53,14 @@ SOURCES = \
 
 HEADERS = \
 		$(SOURCES_WITH_HEADERS:.c=.h) \
-		src/common/defines.h
+		src/common/defines.h \
 
 OBJECT_NAMES = $(SOURCES:.c=.o)
 OBJECTS = $(patsubst %,$(OBJ_DIR)/%,$(OBJECT_NAMES))
 
-# Static analysis and formatting always cover every source, regardless of HW
-ALL_SOURCES = \
-		src/main.c \
-		$(ALL_SOURCES_WITH_HEADERS)
-
-ALL_HEADERS = \
-		$(ALL_SOURCES_WITH_HEADERS:.c=.h) \
-		src/common/defines.h
+# Defines
+HW_DEFINE = $(addprefix -D,$(HW))
+DEFINES = $(HW_DEFINE)
 
 # Static Analysis
 ## Don't check the msp430 helper headers (they have a LOT of ifdefs)
@@ -125,7 +109,7 @@ flash: $(TARGET)
 	@$(DEBUG) flash --config=$(CCXML) -u $(TARGET)
 
 cppcheck:
-	@$(CPPCHECK) $(CPPCHECK_FLAGS) $(ALL_SOURCES)
+	@$(CPPCHECK) $(CPPCHECK_FLAGS) $(SOURCES)
 
 format:
-	@$(FORMAT) -i $(ALL_SOURCES) $(ALL_HEADERS)
+	@$(FORMAT) -i $(SOURCES) $(HEADERS)
